@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MatchMind AI | Football Predictor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #080d18;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #101827;
+    border-bottom: 1px solid #253247;
+}
+
+.logo {
+    color: #46e6a0;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: white;
+}
+
+nav a {
+    color: #b9c6d8;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+main {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.hero h1 span {
+    color: #46e6a0;
+}
+
+.hero p {
+    color: #9eacc0;
+}
+
+.card {
+    background: #111b2b;
+    border: 1px solid #26344b;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    margin-bottom: 20px;
+}
+
+.teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+label {
+    display: block;
+    color: #aab9ce;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #30415c;
+    background: #09111e;
+    color: white;
+    margin-bottom: 18px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    background: #46e6a0;
+    color: #07120d;
+    border: none;
+    border-radius: 9px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #31c989;
+}
+
+.result {
+    display: none;
+}
+
+.prediction-score {
+    text-align: center;
+    font-size: 42px;
+    font-weight: bold;
+    margin: 25px 0;
+}
+
+.prediction-score span {
+    color: #46e6a0;
+    margin: 0 20px;
+}
+
+.result-title {
+    text-align: center;
+    color: #46e6a0;
+    font-size: 22px;
+}
+
+.probabilities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.prob {
+    text-align: center;
+    padding: 20px 10px;
+    background: #09111e;
+    border-radius: 10px;
+}
+
+.prob h3 {
+    color: #9eacc0;
+    font-size: 14px;
+}
+
+.prob p {
+    color: #46e6a0;
+    font-size: 26px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat {
+    background: #09111e;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.stat h3 {
+    color: #aab9ce;
+    font-size: 14px;
+}
+
+.stat p {
+    font-size: 22px;
+    margin-top: 10px;
+    color: white;
+}
+
+.bar {
+    height: 9px;
+    background: #26344b;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.fill {
+    height: 100%;
+    background: #46e6a0;
+    border-radius: 10px;
+}
+
+.disclaimer {
+    font-size: 12px;
+    color: #8291a7;
+    margin-top: 25px;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #75849a;
+}
+
+@media(max-width: 600px) {
+    .teams {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .hero h1 {
+        font-size: 29px;
+    }
+
+    .probabilities {
+        gap: 7px;
+    }
+
+    .prob p {
+        font-size: 20px;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    nav a {
+        margin-left: 8px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MatchMind <span>AI</span></div>
+    <nav>
+        <a href="#">Predict</a>
+        <a href="#results">Analysis</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero">
+    <h1>Football <span>Prediction</span> Engine</h1>
+    <p>Statistical analysis. Smarter forecasts. Better insights.</p>
+</section>
+
+<section class="card">
+    <h2>Match Analysis</h2>
+
+    <div class="teams">
+
+        <div>
+            <h3>HOME TEAM</h3>
+
+            <label>Team Name</label>
+            <input id="homeName" value="Arsenal">
+
+            <label>Attack Rating (1-10)</label>
+            <input id="homeAttack" type="number" min="1" max="10" value="8">
+
+            <label>Defense Rating (1-10)</label>
+            <input id="homeDefense" type="number" min="1" max="10" value="8">
+        </div>
+
+        <div>
+            <h3>AWAY TEAM</h3>
+
+            <label>Team Name</label>
+            <input id="awayName" value="Manchester City">
+
+            <label>Attack Rating (1-10)</label>
+            <input id="awayAttack" type="number" min="1" max="10" value="9">
+
+            <label>Defense Rating (1-10)</label>
+            <input id="awayDefense" type="number" min="1" max="10" value="8">
+        </div>
+
+    </div>
+
+    <button onclick="predict()">ANALYZE MATCH</button>
+</section>
+
+<section class="card result" id="results">
+
+    <h2>Match Prediction</h2>
+
+    <div class="result-title" id="winner"></div>
+
+    <div class="prediction-score">
+        <span id="scoreHome">0</span>
+        -
+        <span id="scoreAway">0</span>
+    </div>
+
+    <div class="probabilities">
+
+        <div class="prob">
+            <h3>HOME WIN</h3>
+            <p id="homeProb">0%</p>
+        </div>
+
+        <div class="prob">
+            <h3>DRAW</h3>
+            <p id="drawProb">0%</p>
+        </div>
+
+        <div class="prob">
+            <h3>AWAY WIN</h3>
+            <p id="awayProb">0%</p>
+        </div>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h3>Both Teams To Score</h3>
+            <p id="btts">0%</p>
+        </div>
+
+        <div class="stat">
+            <h3>Over 2.5 Goals</h3>
+            <p id="over">0%</p>
+        </div>
+
+        <div class="stat">
+            <h3>Expected Home Goals</h3>
+            <p id="homeXG">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>Expected Away Goals</h3>
+            <p id="awayXG">0</p>
+        </div>
+
+    </div>
+
+    <p class="disclaimer">
+        Predictions are statistical estimates, not guaranteed results.
+        Actual performance depends on real team data and match conditions.
+    </p>
+
+</section>
+
+</main>
+
+<footer>
+    MatchMind AI &copy; 2026 | Football Analytics
+</footer>
+
+<script>
+
+// Calculate Poisson probability
+function poisson(goals, lambda) {
+    let factorial = 1;
+
+    for (let i = 1; i <= goals; i++) {
+        factorial *= i;
+    }
+
+    return Math.exp(-lambda) * Math.pow(lambda, goals) / factorial;
+}
+
+// Read a rating and keep it within 1-10
+function rating(id) {
+    let value = Number(document.getElementById(id).value);
+
+    if (!Number.isFinite(value)) value = 5;
+
+    return Math.max(1, Math.min(10, value));
+}
+
+function predict() {
+
+    let home = document.getElementById("homeName").value || "Home Team";
+    let away = document.getElementById("awayName").value || "Away Team";
+
+    let ha = rating("homeAttack");
+    let hd = rating("homeDefense");
+    let aa = rating("awayAttack");
+    let ad = rating("awayDefense");
+
+    // Expected goals based on team ratings
+    let homeXG = 0.30 + ha * 0.13 + (11 - ad) * 0.08 + 0.25;
+
+    let awayXG = 0.30 + aa * 0.13 + (11 - hd) * 0.08;
+
+    // Keep expected goals within reasonable model bounds
+    homeXG = Math.min(4.5, Math.max(0.2, homeXG));
+    awayXG = Math.min(4.5, Math.max(0.2, awayXG));
+
+    // Build score probability matrix
+    let homeWin = 0;
+    let draw = 0;
+    let awayWin = 0;
+    let btts = 0;
+    let over25 = 0;
+
+    let bestProb = 0;
+    let bestHome = 0;
+    let bestAway = 0;
+
+    for (let h = 0; h <= 8; h++) {
+        for (let a = 0; a <= 8; a++) {
+
+            let p = poisson(h, homeXG) * poisson(a, awayXG);
+
+            if (h > a) homeWin += p;
+            else if (h === a) draw += p;
+            else awayWin += p;
+
+            if (h > 0 && a > 0) btts += p;
+
+            if (h + a > 2) over25 += p;
+
+            if (p > bestProb) {
+                bestProb = p;
+                bestHome = h;
+                bestAway = a;
+            }
+        }
+    }
+
+    let winner;
+
+    if (homeWin > draw && homeWin > awayWin) {
+        winner = home + " to Win";
+    } else if (awayWin > homeWin && awayWin > draw) {
+        winner = away + " to Win";
+    } else {
+        winner = "Draw Most Likely";
+    }
+
+    document.getElementById("winner").textContent = winner;
+
+    document.getElementById("scoreHome").textContent = bestHome;
+    document.getElementById("scoreAway").textContent = bestAway;
+
+    document.getElementById("homeProb").textContent =
+        (homeWin * 100).toFixed(1) + "%";
+
+    document.getElementById("drawProb").textContent =
+        (draw * 100).toFixed(1) + "%";
+
+    document.getElementById("awayProb").textContent =
+        (awayWin * 100).toFixed(1) + "%";
+
+    document.getElementById("btts").textContent =
+        (btts * 100).toFixed(1) + "%";
+
+    document.getElementById("over").textContent =
+        (over25 * 100).toFixed(1) + "%";
+
+    document.getElementById("homeXG").textContent =
+        homeXG.toFixed(2);
+
+    document.getElementById("awayXG").textContent =
+        awayXG.toFixed(2);
+
+    document.getElementById("results").style.display = "block";
+
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+</script>
+
+</body>
+</html>
